@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navalha Prime | Agenda</title>
+  <style>
+    :root{--ink:#f6f1e8;--muted:#a9a39a;--bg:#11110f;--panel:#1a1916;--line:#302e29;--gold:#d8aa62;--green:#73c28d;--red:#df7d73;--blue:#79a9d8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#302715 0,#11110f 38%),var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input,select{font:inherit}button{border:0;cursor:pointer}.shell{max-width:1280px;margin:auto;padding:28px 22px 44px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}.brand{display:flex;gap:14px;align-items:center}
+    .mark{display:grid;place-items:center;width:47px;height:47px;border:1px solid #735d38;border-radius:14px;color:var(--gold);font-size:23px;background:#1f1b14}
+    h1,h2,h3,p{margin:0}.eyebrow{text-transform:uppercase;letter-spacing:.18em;color:var(--gold);font-size:10px;font-weight:700}.brand h1{font:700 22px Georgia,serif;margin-top:3px}.brand p{color:var(--muted);font-size:12px;margin-top:3px}
+    .top-actions{display:flex;align-items:center;gap:10px}.phone{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#27251f;color:var(--ink);font-size:18px}
+    .toggle{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:12px;background:#26241f;color:var(--ink)}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #31513c}.toggle.off .dot{background:var(--red);box-shadow:0 0 0 4px #542e2a}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.panel{background:rgba(26,25,22,.92);border:1px solid var(--line);border-radius:18px}.stat{padding:16px 18px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font:700 25px Georgia,serif;margin-top:7px}.gold{color:var(--gold)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(350px,.92fr);gap:18px}.panel{overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font:700 18px Georgia,serif}.panel-head small{color:var(--muted)}
+    .conversation{min-height:640px;display:flex;flex-direction:column;background:linear-gradient(180deg,#1c1b18,#151412)}.chat-body{padding:25px 20px;flex:1;background-image:radial-gradient(#39362e 1px,transparent 1px);background-size:18px 18px}
+    .date{text-align:center;color:#79736a;font-size:11px;margin:0 auto 20px;background:#292721;padding:6px 12px;border-radius:99px;width:max-content}.bubble{max-width:78%;padding:12px 14px;border-radius:15px;margin-bottom:12px;line-height:1.45;box-shadow:0 5px 14px #0002}.bot{background:#292822;border-top-left-radius:5px}.client{background:#6e5330;margin-left:auto;border-top-right-radius:5px}.time{display:block;color:#b8aa96;font-size:10px;text-align:right;margin-top:6px}
+    .quick-title{color:var(--muted);font-size:11px;margin:22px 0 9px}.quick{display:flex;flex-wrap:wrap;gap:8px}.quick button{padding:10px 12px;border:1px solid #695537;border-radius:10px;color:var(--gold);background:#211b14}.quick button:hover{background:#332718}.chat-form{display:flex;gap:9px;padding:15px 20px;border-top:1px solid var(--line)}.chat-form input{min-width:0;flex:1;background:#24221e;border:1px solid #3a3730;color:white;border-radius:11px;padding:11px 13px}.send{background:var(--gold);color:#17120c;padding:0 16px;border-radius:11px;font-weight:700}
+    .owner{min-height:640px}.owner-content{padding:16px 18px}.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:7px 0 11px}.request{padding:14px;margin-bottom:10px;border:1px solid #493d2d;border-radius:13px;background:#211e18}.request-top{display:flex;justify-content:space-between;gap:8px}.request strong{font-size:15px}.badge{color:#e8c782;background:#463820;border-radius:99px;padding:4px 8px;font-size:10px;white-space:nowrap}.request p{color:var(--muted);font-size:12px;margin:8px 0}.request-actions{display:flex;gap:8px}.confirm,.reject{padding:8px 12px;border-radius:8px;font-weight:700}.confirm{background:var(--green);color:#102518}.reject{background:#342522;color:#e3a097}
+    .timeline{margin-top:19px}.timeline-row{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:stretch;min-height:66px}.timeline-time{color:var(--muted);font-size:12px;padding-top:13px}.slot{padding:11px 13px;border-left:3px solid var(--green);border-radius:0 10px 10px 0;background:#1c2a21;margin-bottom:8px}.slot.free{border-color:var(--blue);background:#1b2530}.slot b{display:block;font-size:13px}.slot small{color:#c3c0ba}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+    .catalog{padding:15px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}.service{border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:#d9d3ca;font-size:12px}.service b{color:var(--gold);margin-left:5px}
+    .booking{margin-top:15px;padding:15px 18px;border-top:1px solid var(--line)}.booking h3{font:700 16px Georgia,serif;margin-bottom:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.booking input,.booking select{width:100%;padding:10px;background:#24221e;color:var(--ink);border:1px solid #3a3730;border-radius:9px}.booking input:first-child{grid-column:span 2}.booking button{width:100%;background:var(--gold);color:#17120c;border-radius:9px;padding:10px;margin-top:9px;font-weight:700}.booking button:disabled{opacity:.45}
+    @media(max-width:850px){.shell{padding:19px 13px 32px}.topbar{align-items:flex-start}.layout{grid-template-columns:1fr}.conversation,.owner{min-height:auto}.conversation{min-height:580px}.owner{min-height:500px}}
+    @media(max-width:500px){.brand h1{font-size:18px}.brand .eyebrow{font-size:8px}.top-actions{gap:6px}.toggle{padding:9px}.toggle-label{display:none}.stats{gap:7px}.stat{padding:12px 10px}.stat strong{font-size:20px}.stat span{font-size:10px}.panel-head{padding:15px}.chat-body{padding:20px 14px}.chat-form{padding:12px 14px}.form-grid{grid-template-columns:1fr}.booking input:first-child{grid-column:auto}.phone{display:none}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="mark">✦</div><div><div class="eyebrow">Barbearia premium</div><h1>Navalha Prime</h1><p>Agenda e atendimento em um só lugar</p></div></div>
+      <div class="top-actions"><button class="phone" aria-label="Ligar para a barbearia">☎</button><button id="toggle" class="toggle"><i class="dot"></i><span class="toggle-label"></span></button></div>
+    </header>
+    <section class="stats">
+      <div class="stat"><span>Status do bot</span><strong id="status">Ativo</strong></div><div class="stat"><span>Agendamentos do dia</span><strong id="total">0</strong></div><div class="stat"><span>Valor do dia</span><strong id="value" class="gold">R$ 0,00</strong></div>
+    </section>
+    <div class="layout">
+      <section class="panel conversation">
+        <div class="panel-head"><h2>Conversa de atendimento</h2><small>protótipo</small></div>
+        <div class="chat-body">
+          <div class="date">Hoje · 04 jan 2027</div>
+          <div class="bubble bot">Olá! Sou o assistente da <b>Navalha Prime</b>. Como posso ajudar?<span class="time">09:00</span></div>
+          <div class="bubble client">Quero marcar um horário<span class="time">09:01</span></div>
+          <div class="bubble bot">Perfeito. Escolha uma opção abaixo. Só mostro serviços e horários cadastrados.<span class="time">09:01</span></div>
+          <div class="quick-title">Respostas rápidas</div><div class="quick"><button type="button" data-choice="services">Ver serviços</button><button type="button" data-choice="booking">Escolher horário</button><button type="button" data-choice="status">Ver meu pedido</button></div>
+          <div id="chatReply"></div>
+        </div>
+        <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Digite uma mensagem..." autocomplete="off"><button class="send">Enviar</button></form>
+      </section>
+      <section class="panel owner">
+        <div class="panel-head"><h2>Painel do dono</h2><small id="pendingCount">0 pendentes</small></div>
+        <div class="owner-content"><div class="section-title">Pedidos aguardando confirmação</div><div id="pending"></div><div class="timeline"><div class="section-title">Agenda de hoje</div><div id="timeline"></div></div></div>
+        <div class="catalog" id="services"></div>
+        <form class="booking" id="booking"><h3>Simular novo pedido</h3><div class="form-grid"><input id="name" placeholder="Nome do cliente" required><input id="phone" placeholder="Telefone" required><select id="service" required></select><select id="slot" required></select></div><button id="bookingButton">Enviar para confirmação</button><p id="message" class="empty"></p></form>
+      </section>
+    </div>
+  </main>
+  <script>
+    const catalog=[{name:"Corte",price:35},{name:"Barba",price:25},{name:"Corte + barba",price:55}],slots=["2027-01-04 09:00","2027-01-04 10:00","2027-01-04 14:00","2027-01-04 15:00"];
+    const state=JSON.parse(localStorage.getItem("barbearia-prototipo")||"null")||{active:true,pending:[],calendar:[]},save=()=>localStorage.setItem("barbearia-prototipo",JSON.stringify(state)), $=id=>document.getElementById(id);
+    const money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}), time=s=>s.split(" ")[1], day=s=>s.split(" ")[0].split("-").reverse().join("/"), used=()=>new Set(state.calendar.map(x=>x.slot).concat(state.pending.map(x=>x.slot)));
+    function render(){
+      $("status").textContent=state.active?"Ativo":"Pausado";$("status").style.color=state.active?"var(--green)":"var(--red)";$("toggle").classList.toggle("off",!state.active);$("toggle").querySelector("span").textContent=state.active?"Bot ligado":"Bot desligado";
+      $("total").textContent=state.calendar.length;$("value").textContent=money(state.calendar.reduce((sum,x)=>sum+x.price,0));$("pendingCount").textContent=`${state.pending.length} pendente${state.pending.length===1?"":"s"}`;
+      $("services").innerHTML=catalog.map(x=>`<div class="service">${x.name}<b>${money(x.price)}</b></div>`).join("");$("service").innerHTML=catalog.map((x,i)=>`<option value="${i}">${x.name} · ${money(x.price)}</option>`).join("");
+      const blocked=used();$("slot").innerHTML=slots.filter(x=>!blocked.has(x)).map(x=>`<option>${time(x)} · ${day(x)}</option>`).join("");$("slot").disabled=!state.active||slots.every(x=>blocked.has(x));$("bookingButton").disabled=!state.active;
+      $("pending").innerHTML=state.pending.length?state.pending.map((x,i)=>`<article class="request"><div class="request-top"><strong>${x.name}</strong><span class="badge">Aguardando</span></div><p>${x.service} · ${money(x.price)}<br>${day(x.slot)} às ${time(x.slot)} · ${x.phone}</p><div class="request-actions"><button class="confirm" onclick="confirmBooking(${i})">Confirmar</button><button class="reject" onclick="rejectBooking(${i})">Recusar</button></div></article>`).join(""):'<p class="empty">Nenhum pedido pendente.</p>';
+      $("timeline").innerHTML=slots.map(s=>{const busy=state.calendar.find(x=>x.slot===s),pending=state.pending.find(x=>x.slot===s);return `<div class="timeline-row"><div class="timeline-time">${time(s)}</div><div class="slot ${busy||pending?"":"free"}"><b>${busy?busy.name:pending?"Aguardando confirmação":"Horário livre"}</b><small>${busy?`${busy.service} · ${money(busy.price)}`:pending?`${pending.service} · pedido pendente`:"Pode ser escolhido pelo cliente"}</small></div></div>`}).join("");
+    }
+    window.confirmBooking=i=>{const x=state.pending.splice(i,1)[0];const [date,timeValue]=x.slot.split(" ");state.calendar.push({...x,date,time:timeValue});save();render()};
+    window.rejectBooking=i=>{state.pending.splice(i,1);save();render()};
+    $("toggle").onclick=()=>{state.active=!state.active;save();render()};
+    $("booking").onsubmit=e=>{e.preventDefault();if(!state.active)return;const item=catalog[+$("service").value];state.pending.push({name:$("name").value.trim(),phone:$("phone").value.trim(),service:item.name,price:item.price,slot:slots.find(x=>x.includes($("slot").value.split(" · ")[0]))});save();e.target.reset();$("message").textContent="Pedido enviado para confirmação do dono.";render()};
+    document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{const r=$("chatReply");const choice=b.dataset.choice;r.innerHTML+=`<div class="bubble client">${b.textContent}<span class="time">agora</span></div><div class="bubble bot">${choice==="services"?catalog.map(x=>`${x.name}: ${money(x.price)}`).join("<br>"):choice==="booking"?"Há horários livres às 09:00, 10:00, 14:00 e 15:00.":"Seu pedido só é confirmado depois da aprovação do dono."}<span class="time">agora</span></div>`});
+    $("chatForm").onsubmit=e=>{e.preventDefault();const input=$("chatInput");if(!input.value.trim())return;$("chatReply").innerHTML+=`<div class="bubble client">${input.value.trim()}<span class="time">agora</span></div><div class="bubble bot">Posso informar apenas serviços, preços e horários cadastrados. Use uma das opções acima.<span class="time">agora</span></div>`;input.value=""};
+    render();
+  </script>
+</body>
+</html>

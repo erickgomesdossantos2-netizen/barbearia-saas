@@ -1,0 +1,33 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE TABLE IF NOT EXISTS roles (name text PRIMARY KEY, description text NOT NULL DEFAULT '');
+INSERT INTO roles(name,description) VALUES ('super_admin','Administrador da plataforma'),('owner','Proprietário'),('manager','Gerente'),('barber','Barbeiro'),('client','Cliente') ON CONFLICT(name) DO NOTHING;
+CREATE TABLE IF NOT EXISTS barbershops (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL, name text NOT NULL, timezone text NOT NULL DEFAULT 'America/Sao_Paulo', status text NOT NULL DEFAULT 'active', bot_enabled boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE barbershops ADD COLUMN IF NOT EXISTS logo_url text;
+ALTER TABLE barbershops ADD COLUMN IF NOT EXISTS address text;
+ALTER TABLE barbershops ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE barbershops ADD COLUMN IF NOT EXISTS settings jsonb NOT NULL DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, name text NOT NULL, email text UNIQUE NOT NULL, password_hash text NOT NULL, role text NOT NULL DEFAULT 'owner', active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS barbers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, name text NOT NULL, active boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS services (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, name text NOT NULL, description text NOT NULL DEFAULT '', price_cents integer NOT NULL CHECK(price_cents>=0), duration_min integer NOT NULL CHECK(duration_min>0), active boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS business_hours (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, weekday integer NOT NULL CHECK(weekday BETWEEN 0 AND 6), opens time, closes time, closed boolean NOT NULL DEFAULT false, UNIQUE(barbershop_id,weekday));
+CREATE TABLE IF NOT EXISTS business_breaks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, weekday integer CHECK(weekday BETWEEN 0 AND 6), starts_at time NOT NULL, ends_at time NOT NULL);
+CREATE TABLE IF NOT EXISTS blocks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, barber_id uuid REFERENCES barbers(id) ON DELETE CASCADE, starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, reason text NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS clients (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, name text NOT NULL, phone text NOT NULL, UNIQUE(barbershop_id,phone));
+CREATE TABLE IF NOT EXISTS appointments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, client_id uuid NOT NULL REFERENCES clients(id), barber_id uuid NOT NULL REFERENCES barbers(id), service_id uuid NOT NULL REFERENCES services(id), starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, status text NOT NULL CHECK(status IN ('pending','confirmed','rejected','cancelled','completed')), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS appointments_lookup ON appointments(barbershop_id,barber_id,starts_at,ends_at);
+DO $$ BEGIN
+  ALTER TABLE appointments ADD CONSTRAINT appointments_no_overlap
+  EXCLUDE USING gist (barbershop_id WITH =, barber_id WITH =, tstzrange(starts_at,ends_at,'[)') WITH &&)
+  WHERE (status IN ('pending','confirmed'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+CREATE TABLE IF NOT EXISTS audit_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid, actor_id uuid, action text NOT NULL, details jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS plans (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, price_cents integer NOT NULL CHECK(price_cents>=0), active boolean NOT NULL DEFAULT true, features jsonb NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS subscriptions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, plan_id uuid NOT NULL REFERENCES plans(id), due_date date NOT NULL, status text NOT NULL DEFAULT 'pending');
+CREATE TABLE IF NOT EXISTS payments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), subscription_id uuid NOT NULL REFERENCES subscriptions(id), amount_cents integer NOT NULL, status text NOT NULL DEFAULT 'pending', confirmed_by uuid, confirmed_at timestamptz);
+CREATE TABLE IF NOT EXISTS payment_proofs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), payment_id uuid NOT NULL REFERENCES payments(id), file_url text NOT NULL, submitted_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS bot_connections (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid UNIQUE NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, provider text NOT NULL DEFAULT 'meta_cloud_api', status text NOT NULL DEFAULT 'disconnected', phone_number_id text, webhook_verified_at timestamptz);
+CREATE TABLE IF NOT EXISTS conversations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, phone text NOT NULL, human_handoff boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(barbershop_id,phone));
+CREATE TABLE IF NOT EXISTS messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, direction text NOT NULL, body text NOT NULL, provider_id text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS consent_records (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), barbershop_id uuid NOT NULL REFERENCES barbershops(id) ON DELETE CASCADE, client_id uuid REFERENCES clients(id), consent_type text NOT NULL, granted boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid REFERENCES users(id) ON DELETE CASCADE, role text NOT NULL, token_hash text UNIQUE NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), revoked_at timestamptz);
